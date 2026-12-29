@@ -47,7 +47,7 @@ def get_current_user(token:str=Depends(aouth2_schema),db:Session=Depends(get_db)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="user account is not active")
     return user
 
-def required_role(role_required:str):
+def required_role(role_required:list[str]):
     def role_check(db:Session=Depends(get_db),current_user:User=Depends(get_current_user)):
         role=db.query(
             Role).join(UserRole,UserRole.role_id==Role.id).filter(UserRole.user_id==current_user.id).all()
