@@ -50,7 +50,7 @@ class UserServices:
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
         
         if current_user.role !="admin" and user.id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="access denied")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")
         return user    
 
     @staticmethod
@@ -60,7 +60,7 @@ class UserServices:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
         if current_user.role !="admin" and user.id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="access denied")        
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")        
         user.full_name=data.full_name
         user.email=data.email
 
@@ -75,7 +75,7 @@ class UserServices:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
         if current_user.role !="admin" and user.id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="access denied")        
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")        
         db.delete(user)
         db.commit()
 
