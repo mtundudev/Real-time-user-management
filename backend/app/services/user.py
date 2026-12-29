@@ -37,6 +37,11 @@ class UserServices:
     def all_user(db:Session):
         return db.query(User).all()    
 
+
+    @staticmethod
+    def my_profile(db:Session,current_user:User):
+        return db.query(User).filter(User.id==current_user.id).first()   
+
     @staticmethod
     def single_user(db:Session,user_id,current_user:User):
         user=db.query(User).filter(User.id==user_id).first()
