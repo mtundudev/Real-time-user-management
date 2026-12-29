@@ -6,6 +6,12 @@ from app.core.database import get_db
 from fastapi import Depends,HTTPException,status
 from fastapi.security import OAuth2PasswordBearer
 from app.models.user import User
+from pwdlib import PasswordHash
+from app.models.roleuser import UserRole
+from app.models.role import Role
+
+
+Hash=PasswordHash.recommended()
 
 
 aouth2_schema=OAuth2PasswordBearer(tokenUrl="/user/login")
@@ -40,3 +46,25 @@ def get_current_user(token:str=Depends(aouth2_schema),db:Session=Depends(get_db)
     if not user.is_verified or not user.is_approved:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="user account is not active")
     return user
+
+def required_role(role_required:str):
+    def role_check(db:Session=Depends(get_db),current_user:User=Depends(get_current_user)):
+        role=db.query(
+            Role).join(UserRole,UserRole.role_id==Role.id).filter(UserRole.user_id==current_user.id).all()
+        rolename=[ur.name for ur in role]
+        if "admin" in rolename:
+            return current_user
+        if role_required not in rolename:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="invalid role")
+        return current_user
+    return role_check
+        
+
+
+class Hashing:
+    @staticmethod
+    def hash_password(password):
+        return Hash.hash(password)
+    @staticmethod
+    def Verify_password(plain_password,hashed_password):
+        return Hash.verify(plain_password,hashed_password)

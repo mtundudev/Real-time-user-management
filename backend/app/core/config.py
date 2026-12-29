@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     EXPIRE_ACCESS_TOKEN:int
     SECRET_KEY:str
     ALGORITHM:str
+    ADMIN_PASSWORD:str
 
 
 

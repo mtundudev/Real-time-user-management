@@ -2,19 +2,31 @@ from fastapi import HTTPException,status
 from app.schemas.user import UserCreate,UserUpdate
 from sqlalchemy.orm import Session
 from app.models.user import User
+from app.core.security import Hashing
+from app.models.role import Role
+from app.models.roleuser import UserRole
 class UserServices:
     @staticmethod
     def user_register(data:UserCreate,db:Session):
         userexist=db.query(User).filter(User.email==data.email).first()
         if userexist:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="user with that email already exist")
+        role=db.query(Role).filter(Role.name=="user").first()
         user=User(
             full_name=data.full_name,
             email=data.email,
-            hashed_password=data.password
+            hashed_password=Hashing.hash_password(data.password),
+            role=role.name
         )
 
         db.add(user)
+        db.flush()
+
+        userrole=UserRole(
+            user_id=user.id,
+            role_id=role.id
+        )
+        db.add(userrole)
         db.commit()
         db.refresh(user)
 
@@ -26,19 +38,24 @@ class UserServices:
         return db.query(User).all()    
 
     @staticmethod
-    def single_user(db:Session,user_id):
+    def single_user(db:Session,user_id,current_user:User):
         user=db.query(User).filter(User.id==user_id).first()
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
+        
+        if current_user.role !="admin" and user.id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="access denied")
         return user    
 
     @staticmethod
-    def update_user(data:User,db:Session,user_id):
+    def update_user(data:UserUpdate,db:Session,user_id,current_user:User):
         user=db.query(User).filter(User.id==user_id).first()
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
+        if current_user.role !="admin" and user.id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="access denied")        
         user.full_name=data.full_name
         user.email=data.email
 
@@ -47,11 +64,13 @@ class UserServices:
         return user    
 
     @staticmethod
-    def delete_user(db:Session,user_id):
+    def delete_user(db:Session,user_id,current_user:User):
         user=db.query(User).filter(User.id==user_id).first()
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
+        if current_user.role !="admin" and user.id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="access denied")        
         db.delete(user)
         db.commit()
 
