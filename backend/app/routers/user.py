@@ -18,6 +18,10 @@ router=APIRouter(prefix="/user",tags=["User"])
 def user_register(data:UserCreate,db:Session=Depends(get_db)):
     return UserServices.user_register(data,db)
 
+@router.get("/authme",response_model=UserResponse)
+def my_profile(db:Session=Depends(get_db),current_user:User=Depends(get_current_user)):
+    return UserServices.my_profile(db,current_user)
+
 
 @router.get("/alluser",response_model=List[UserResponse])
 def user_list(db:Session=Depends(get_db),current_user:User=Depends(admin_required)):
