@@ -176,19 +176,19 @@ The order matters. Each issue should deliver a complete feature or a substantial
 
 ### Stage 2 — Complete notification feature
 
-5. [#12 — Persistent Notification API](https://github.com/mtundev/Real-time-user-management/issues/12) — persistence, pagination, read state, and ownership.
-6. [#13 — Authenticated WebSocket delivery](https://github.com/mtundev/Real-time-user-management/issues/13) — authenticated connections, multi-connection handling, cleanup.
-7. [#17 — Redis Pub/Sub across workers](https://github.com/mtundev/Real-time-user-management/issues/17) — live cross-instance fan-out while PostgreSQL remains durable.
+5. [#12 — Persistent Notification API](https://github.com/mtundudev/Real-time-user-management/issues/12) — persistence, pagination, read state, and ownership.
+6. [#13 — Authenticated WebSocket delivery](https://github.com/mtundudev/Real-time-user-management/issues/13) — authenticated connections, multi-connection handling, cleanup.
+7. [#17 — Redis Pub/Sub across workers](https://github.com/mtundudev/Real-time-user-management/issues/17) — live cross-instance fan-out while PostgreSQL remains durable.
 
 ### Stage 3 — Security and repeatable infrastructure
 
-8. [#18 — Rate limiting](https://github.com/mtundev/Real-time-user-management/issues/18) — protect login and registration.
-9. [#19 — Docker Compose development environment](https://github.com/mtundev/Real-time-user-management/issues/19) — reproducible local services and health checks.
-10. [#20 — Structured logging and operational health checks](https://github.com/mtundev/Real-time-user-management/issues/20) — request IDs, safe logs, liveness/readiness.
+8. [#18 — Rate limiting](https://github.com/mtundudev/Real-time-user-management/issues/18) — protect login and registration.
+9. [#19 — Docker Compose development environment](https://github.com/mtundudev/Real-time-user-management/issues/19) — reproducible local services and health checks.
+10. [#20 — Structured logging and operational health checks](https://github.com/mtundudev/Real-time-user-management/issues/20) — request IDs, safe logs, liveness/readiness.
 
 ### Stage 4 — Release readiness
 
-11. [#21 — Production deployment and release checklist](https://github.com/mtundev/Real-time-user-management/issues/21) — secrets, HTTPS, migrations, backups, smoke tests, recovery.
+11. [#21 — Production deployment and release checklist](https://github.com/mtundudev/Real-time-user-management/issues/21) — secrets, HTTPS, migrations, backups, smoke tests, recovery.
 
 ### Future extensions
 
