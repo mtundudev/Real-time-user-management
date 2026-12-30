@@ -50,7 +50,7 @@ class UserServices:
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
         role=db.query(Role).filter(Role.name=="admin").first()
         is_admin=db.query(
-            Role).join(UserRole,UserRole.role_id==Role.id).filter(UserRole.user_id==current_user.id,Role.name=="admin").first()
+            Role).join(UserRole,UserRole.role_id==Role.id).filter(UserRole.user_id==current_user.id,Role.name.in_(["admin","super_admin"])).first()
             
         if not is_admin and user.id != current_user.id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")
@@ -64,7 +64,7 @@ class UserServices:
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
         role=db.query(Role).filter(Role.name=="admin").first()
         is_admin=db.query(
-            Role).join(UserRole,UserRole.role_id==Role.id).filter(UserRole.user_id==current_user.id,Role.name=="admin").first()
+            Role).join(UserRole,UserRole.role_id==Role.id).filter(UserRole.user_id==current_user.id,Role.name.in_(["admin","super_admin"])).first()
             
         if not is_admin and user.id != current_user.id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")        

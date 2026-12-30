@@ -7,8 +7,8 @@ from app.models.user import User
 from typing import List
 from app.core.security import get_current_user,required_role
 
-admin_required=required_role(["admin"])
-user_required=required_role(["user","admin"])
+admin_required=required_role(["admin","super_admin"])
+user_required=required_role(["user","admin","super_admin"])
 
 
 router=APIRouter(prefix="/user",tags=["User"])
