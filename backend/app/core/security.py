@@ -49,13 +49,13 @@ def get_current_user(token:str=Depends(aouth2_schema),db:Session=Depends(get_db)
 
 def required_role(role_required:list[str]):
     def role_check(db:Session=Depends(get_db),current_user:User=Depends(get_current_user)):
-        role=db.query(
+        roles=db.query(
             Role).join(UserRole,UserRole.role_id==Role.id).filter(UserRole.user_id==current_user.id).all()
-        rolename=[ur.name for ur in role]
-        if "admin" in rolename:
+        rolename=[ur.name for ur in roles]
+        if "admin" in rolename or "super_admin" in rolename:
             return current_user
-        if role_required not in rolename:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="invalid role")
+        if not set(role_required) & set(rolename):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="invalid role")
         return current_user
     return role_check
         
