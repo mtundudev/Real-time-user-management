@@ -1,4 +1,4 @@
-from app.schemas.organization import CreateOrganization,UpdateOrganization,AchieveOrganization
+from app.schemas.organization import CreateOrganization,UpdateOrganization
 from sqlalchemy.orm import Session
 from app.models.organization import Organization
 from fastapi import HTTPException,status
@@ -12,9 +12,9 @@ import math
 class OrganizationService:
     @staticmethod
     def create_org(data:CreateOrganization,db:Session,current_user:User):
-        orgexist=db.query(Organization).filter(Organization.name==data.name).first()
-        if orgexist:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="organisation name already exist")
+        # orgexist=db.query(Organization).filter(Organization.name==data.name).first()
+        # if orgexist:
+        #     raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="organisation name already exist")
         org=Organization(
             name=data.name,
             description=data.description,
@@ -29,7 +29,7 @@ class OrganizationService:
     @staticmethod
     def  all_org(db:Session,page,limit,search,order,current_user:User):
         org=db.query(Organization)
-        org=org.filter(Organization.owner_id==current_user.id)
+        org=org.filter(Organization.owner_id==current_user.id,Organization.status=="active")
         if search:
             term=f"%{search}%"
             org=org.filter(
@@ -55,8 +55,8 @@ class OrganizationService:
             "total":total,
             "limit":limit,
             "total_page":total_page,
-            "has_next":page<1,
-            "has_previous":page>total_page,
+            "has_next":page<total_page,
+            "has_previous":page>1,
             "organizations":org
         }              
 
@@ -85,10 +85,10 @@ class OrganizationService:
                     UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
         if not is_admin and org.owner_id != current_user.id:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
-        if data.name:
-            org.name=data.name
-        if data.description:
-            org.description=data.description
+        if org.status=="archived":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="Organization is archived")
+        for field,value in data.model_dump(exclude_unset=True).items():
+            setattr(org,field,value)
 
         db.commit()
         db.refresh(org)
@@ -112,11 +112,12 @@ class OrganizationService:
     #    }
 
     @staticmethod
-    def achieve_org(data:AchieveOrganization,db:Session,org_id,current_user:User):
+    def archieve_org(db:Session,org_id,current_user:User):
         org=db.query(Organization).filter(Organization.id==org_id).first()
         if not org:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
-                
+        if org.status=="archived":
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="Organization is archived")                
         is_admin=db.query(
             Role).join(
                 UserRole,UserRole.role_id==Role.id).filter(
@@ -124,7 +125,7 @@ class OrganizationService:
         if not is_admin and org.owner_id != current_user.id:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")    
       
-        org.status=data.status
+        org.status="archived"
         db.commit()
         db.refresh(org)
         return org

@@ -12,9 +12,6 @@ class UpdateOrganization(BaseModel):
     name:Optional[str]=None
     description:Optional[str]=None
 
-class AchieveOrganization(BaseModel):
-    status:Literal["achieved"]="achieved"
-
 class ResponseOrganization(BaseModel):
     id:int
     owner_id:int
