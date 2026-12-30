@@ -43,8 +43,8 @@ class OrganizationService:
         else:
             org=org.order_by(Organization.created_at)
 
-        tolal=org.count()
-        total_page= math.ceil(tolal/limit)
+        total=org.count()
+        total_page= math.ceil(total/limit)
         offset=(page-1)*limit 
 
         org=org.offset(offset).limit(limit).all()
@@ -52,9 +52,10 @@ class OrganizationService:
 
         return {
             "page":page,
+            "total":total,
             "limit":limit,
             "total_page":total_page,
-            "has_next":page>1,
+            "has_next":page<1,
             "has_previous":page>total_page,
             "organizations":org
         }              
@@ -69,43 +70,46 @@ class OrganizationService:
                 UserRole,UserRole.role_id==Role.id).filter(
                     UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
         if not is_admin and org.owner_id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
         return org
 
     @staticmethod
     def update_org(data:UpdateOrganization,db:Session,org_id,current_user:User):
         org=db.query(Organization).filter(Organization.id==org_id).first()
         if not org:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
         is_admin=db.query(
             Role).join(
                 UserRole,UserRole.role_id==Role.id).filter(
                     UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
         if not is_admin and org.owner_id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")    
-        org.name=data.name
-        org.description=data.description
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
+        if data.name:
+            org.name=data.name
+        if data.description:
+            org.description=data.description
 
         db.commit()
         db.refresh(org)
         return org
 
-    @staticmethod
-    def delete_org(db:Session,org_id,current_user:User):
-        org=db.query(Organization).filter(Organization.id==org_id).first()
-        if not org:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
-        is_admin=db.query(
-            Role).join(
-                UserRole,UserRole.role_id==Role.id).filter(
-                    UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
-        if not is_admin and org.owner_id != current_user.id:                
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")    
-        db.delete(org)
-        db.commit()
-        return{
-            "message":f"organization deleted successfuly"
-        }
+    # @staticmethod
+    # def delete_org(db:Session,org_id,current_user:User):
+    #     org=db.query(Organization).filter(Organization.id==org_id).first()
+    #     if not org:
+    #         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
+    #     is_admin=db.query(
+    #         Role).join(
+    #             UserRole,UserRole.role_id==Role.id).filter(
+    #                 UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
+    #     if not is_admin and org.owner_id != current_user.id:                
+    #         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")    
+    #     db.delete(org)
+    #     db.commit()
+    #     return{
+    #         "message":f"organization deleted successfuly"
+    #    }
 
     @staticmethod
     def achieve_org(data:AchieveOrganization,db:Session,org_id,current_user:User):
@@ -118,7 +122,7 @@ class OrganizationService:
                 UserRole,UserRole.role_id==Role.id).filter(
                     UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
         if not is_admin and org.owner_id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")    
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")    
       
         org.status=data.status
         db.commit()

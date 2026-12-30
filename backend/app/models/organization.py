@@ -9,8 +9,8 @@ class Organization(Base):
 
 
     id=Column(Integer,primary_key=True)
-    name=Column(String,nullable=False,unique=True)
-    owner_id=Column(Integer,ForeignKey("users.id",ondelete="CASCADE"))
+    name=Column(String,nullable=False,unique=False)
+    owner_id=Column(Integer,ForeignKey("users.id",ondelete="CASCADE"),nullable=False)
     description=Column(Text,nullable=True)
     status=Column(String,default="active")
     created_at=Column(

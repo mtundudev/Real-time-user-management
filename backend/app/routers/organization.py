@@ -47,7 +47,7 @@ def update_org(org_id:int,data:UpdateOrganization,
     return OrganizationService.update_org(data,db,org_id,current_user)
 
 
-@router.delete("/{org_id}")
-def delete_org(org_id:int,db:Session=Depends(get_db),
-               current_user:User=Depends(get_current_user)):
-    return OrganizationService.delete_org(db,org_id,current_user)
+# @router.delete("/{org_id}")
+# def delete_org(org_id:int,db:Session=Depends(get_db),
+#                current_user:User=Depends(get_current_user)):
+#     return OrganizationService.delete_org(db,org_id,current_user)

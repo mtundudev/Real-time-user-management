@@ -13,7 +13,7 @@ class UpdateOrganization(BaseModel):
     description:Optional[str]=None
 
 class AchieveOrganization(BaseModel):
-    status:Literal["achieve"]="achieve"
+    status:Literal["achieved"]="achieved"
 
 class ResponseOrganization(BaseModel):
     id:int
