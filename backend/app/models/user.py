@@ -23,3 +23,4 @@ class User(Base):
 
 
     userrole=relationship("UserRole",back_populates="user",cascade="all, delete-orphan")
+    org=relationship("Organization",back_populates="user",cascade="all, delete-orphan")

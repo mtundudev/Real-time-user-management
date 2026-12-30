@@ -1,0 +1,126 @@
+from app.schemas.organization import CreateOrganization,UpdateOrganization,AchieveOrganization
+from sqlalchemy.orm import Session
+from app.models.organization import Organization
+from fastapi import HTTPException,status
+from sqlalchemy import or_
+from app.models.user import User
+from app.models.role import Role
+from app.models.roleuser import UserRole
+import math
+
+
+class OrganizationService:
+    @staticmethod
+    def create_org(data:CreateOrganization,db:Session,current_user:User):
+        orgexist=db.query(Organization).filter(Organization.name==data.name).first()
+        if orgexist:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="organisation name already exist")
+        org=Organization(
+            name=data.name,
+            description=data.description,
+            owner_id=current_user.id
+        )
+        db.add(org)
+        db.commit()
+        db.refresh(org)
+
+        return org
+
+    @staticmethod
+    def  all_org(db:Session,page,limit,search,order,current_user:User):
+        org=db.query(Organization)
+        org=org.filter(Organization.owner_id==current_user.id)
+        if search:
+            term=f"%{search}%"
+            org=org.filter(
+                or_(Organization.name.ilike(term),Organization.description.ilike(term)))
+        if order:
+
+            if order=="desc":
+                org=org.order_by(Organization.id.desc())
+            else:
+                org=org.order_by(Organization.id.asc())
+        else:
+            org=org.order_by(Organization.created_at)
+
+        tolal=org.count()
+        total_page= math.ceil(tolal/limit)
+        offset=(page-1)*limit 
+
+        org=org.offset(offset).limit(limit).all()
+        
+
+        return {
+            "page":page,
+            "limit":limit,
+            "total_page":total_page,
+            "has_next":page>1,
+            "has_previous":page>total_page,
+            "organizations":org
+        }              
+
+    @staticmethod
+    def one_org(db:Session,org_id,current_user:User):
+        org=db.query(Organization).filter(Organization.id==org_id).first()
+        if not org:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
+        is_admin=db.query(
+            Role).join(
+                UserRole,UserRole.role_id==Role.id).filter(
+                    UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
+        if not is_admin and org.owner_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")
+        return org
+
+    @staticmethod
+    def update_org(data:UpdateOrganization,db:Session,org_id,current_user:User):
+        org=db.query(Organization).filter(Organization.id==org_id).first()
+        if not org:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
+        is_admin=db.query(
+            Role).join(
+                UserRole,UserRole.role_id==Role.id).filter(
+                    UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
+        if not is_admin and org.owner_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")    
+        org.name=data.name
+        org.description=data.description
+
+        db.commit()
+        db.refresh(org)
+        return org
+
+    @staticmethod
+    def delete_org(db:Session,org_id,current_user:User):
+        org=db.query(Organization).filter(Organization.id==org_id).first()
+        if not org:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
+        is_admin=db.query(
+            Role).join(
+                UserRole,UserRole.role_id==Role.id).filter(
+                    UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
+        if not is_admin and org.owner_id != current_user.id:                
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")    
+        db.delete(org)
+        db.commit()
+        return{
+            "message":f"organization deleted successfuly"
+        }
+
+    @staticmethod
+    def achieve_org(data:AchieveOrganization,db:Session,org_id,current_user:User):
+        org=db.query(Organization).filter(Organization.id==org_id).first()
+        if not org:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
+                
+        is_admin=db.query(
+            Role).join(
+                UserRole,UserRole.role_id==Role.id).filter(
+                    UserRole.user_id==current_user.id,Role.name=="super_admin").first()      
+        if not is_admin and org.owner_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")    
+      
+        org.status=data.status
+        db.commit()
+        db.refresh(org)
+        return org
