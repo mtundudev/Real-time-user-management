@@ -1,5 +1,5 @@
-from fastapi import APIRouter,Depends
-from app.schemas.user import UserCreate,UserUpdate,UserResponse
+from fastapi import APIRouter,Depends,Query
+from app.schemas.user import UserCreate,UserUpdate,UserResponse,UserPagination
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.services.user import UserServices
@@ -23,9 +23,9 @@ def my_profile(db:Session=Depends(get_db),current_user:User=Depends(get_current_
     return UserServices.my_profile(db,current_user)
 
 
-@router.get("/alluser",response_model=List[UserResponse])
-def user_list(db:Session=Depends(get_db),current_user:User=Depends(admin_required)):
-    return UserServices.all_user(db)
+@router.get("/alluser",response_model=UserPagination)
+def user_list(search:str|None=None,order:str="desc",page:int=Query(1,ge=1),limit:int=Query(10,ge=10,le=100),db:Session=Depends(get_db),current_user:User=Depends(admin_required)):
+    return UserServices.all_user(db,page,limit,search,order)
 
 @router.get("/{user_id}",response_model=UserResponse)
 def single_user(user_id:int,db:Session=Depends(get_db),current_user:User=Depends(user_required)):
