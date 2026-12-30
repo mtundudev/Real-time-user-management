@@ -1,111 +1,105 @@
-# Real-Time User Management API
+<!-- Decorative animated header; key project information is also available as normal text below. -->
+<div align="center">
 
-A learning-focused backend project for building a user-management service with **FastAPI**, **SQLAlchemy**, **PostgreSQL**, JWT authentication, and role-based access control. The long-term goal is to extend it with authenticated real-time notifications using **WebSockets** and **Redis**.
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=26&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=780&lines=Real-Time+User+Management+API;Learn+Backend+Engineering+by+Building;FastAPI+%7C+PostgreSQL+%7C+WebSockets+%7C+Redis" alt="Animated title: Real-Time User Management API" />
 
-> **Project status:** The repository currently contains user registration, login, profile/user-management endpoints, SQLAlchemy models, and Alembic migrations. WebSocket notifications and Redis-backed messaging are **planned learning milestones**, not features this README claims are already implemented.
+<p><strong>A stage-by-stage backend engineering learning project.</strong><br/>
+Build a secure API first, then grow it into a tested, observable, real-time service.</p>
 
-## Contents
+<p>
+<a href="https://github.com/mtundudev/Real-time-user-management/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/mtundudev/Real-time-user-management?style=for-the-badge&logo=github&color=38bdf8"></a>
+<a href="https://github.com/mtundudev/Real-time-user-management/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/mtundudev/Real-time-user-management?style=for-the-badge&logo=github&color=fbbf24"></a>
+<a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white"></a>
+<a href="https://fastapi.tiangolo.com/"><img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi&logoColor=white"></a>
+<a href="https://www.postgresql.org/"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=for-the-badge&logo=postgresql&logoColor=white"></a>
+</p>
+</div>
 
-- [Project goals](#project-goals)
-- [Current features](#current-features)
-- [Technology stack](#technology-stack)
-- [Architecture](#architecture)
-- [API endpoints](#api-endpoints)
-- [Run locally](#run-locally)
-- [Configuration and security](#configuration-and-security)
-- [Learning roadmap](#learning-roadmap)
-- [Contributing](#contributing)
+---
 
-## Project goals
+## ✨ What is this project?
 
-This project is intended to help contributors learn how to design and maintain a backend API—not just make endpoints work. The learning focus includes authentication, authorization, database design, migrations, real-time communication, automated tests, and production-oriented engineering decisions.
+**Real-Time User Management** is a learning project for developers who want to understand how professional backend systems are built—not just how to make an endpoint return JSON.
 
-## Current features
+The roadmap progresses from a secure user API to automated testing, continuous integration, persistent notifications, authenticated WebSockets, Redis-based cross-worker delivery, containerized development, observability, and release readiness.
 
-The following are visible in the current codebase:
+> **Status honesty:** The current codebase includes the initial user-management API and database setup. Automated coverage, distributed WebSocket delivery, Redis integration, and production operations are roadmap milestones unless their implementation and tests have been verified. A technology appearing in the roadmap does not mean it is already implemented.
 
-- **User registration** with request/response schemas, password hashing, and database persistence.
-- **Login and JWT authentication** using FastAPI's `OAuth2PasswordRequestForm` flow.
-- **Authenticated-user dependency** for routes that require a logged-in user.
-- **Role model** with separate `User`, `Role`, and `UserRole` tables/relationships rather than a single role string on the user.
-- **Role-seeding code** for the initial roles.
-- **User profile and management routes**, including profile lookup, listing, retrieving one user, updating, and deleting.
-- **SQLAlchemy database session/dependency** and database models.
-- **Alembic migration setup** for schema changes.
-- **FastAPI interactive API documentation** generated from route definitions.
-- A basic health endpoint at `POST /health`.
+## 🧭 Learning principles
 
-Implementation and test coverage are still evolving. A feature being present in the code should not be interpreted as proof that every security edge case has been tested or that the API is production-ready.
+- **Feature-first issues:** each issue represents a complete, meaningful feature or substantial engineering deliverable—not a standalone model or database table.
+- **Progressive complexity:** complete and test one stage before adding the next.
+- **Learn the why:** issues include scope, learning steps, acceptance criteria, tests, and Git workflow.
+- **Production-minded design:** security, migrations, observability, failure handling, and maintainability matter alongside functionality.
+- **Evidence over claims:** mark a milestone complete only after acceptance criteria and tests have been verified.
 
-## Technology stack
+## 🧰 Technology map
 
-- Python
-- FastAPI and Uvicorn
-- Pydantic / Pydantic Settings
-- SQLAlchemy
-- PostgreSQL with Psycopg
-- Alembic
-- JWT using `python-jose`
-- Password hashing dependencies including `pwdlib`
-- Git and GitHub for collaboration
+| Area | Technology / approach |
+|---|---|
+| HTTP API | Python, FastAPI, Pydantic |
+| Persistence | PostgreSQL, SQLAlchemy |
+| Schema changes | Alembic migrations |
+| Authentication | Password hashing, JWT, dependency-based access control |
+| Automated quality | Pytest, linting/formatting, GitHub Actions (roadmap) |
+| Real-time transport | Authenticated WebSockets (roadmap) |
+| Cross-worker events | Redis Pub/Sub (roadmap; PostgreSQL remains durable storage) |
+| Local infrastructure | Docker Compose (roadmap) |
+| API exploration | OpenAPI docs at `/docs`; Bruno/Postman collection as project evolves |
 
-**Planned additions:** WebSockets, Redis Pub/Sub, automated tests (for example, Pytest), and CI checks. These should be added only when implemented and verified.
+## 🏗️ Architecture direction
 
-## Architecture
-
-The backend is organized by responsibility:
-
-```text
-backend/
-├── app/
-│   ├── main.py              # FastAPI application and router registration
-│   ├── core/
-│   │   ├── config.py         # Environment-based settings
-│   │   ├── database.py       # SQLAlchemy engine/session dependency
-│   │   └── security.py       # Password/token/security dependencies
-│   ├── models/               # SQLAlchemy database models
-│   ├── schemas/              # Request/response validation schemas
-│   ├── routers/              # HTTP endpoints
-│   └── services/             # Business logic
-├── migrations/               # Alembic migration environment and versions
-├── requirements.txt
-├── alembic.ini
-└── .env.example
+```mermaid
+flowchart TD
+    Client[HTTP Client] --> API[FastAPI Routers]
+    API --> Auth[Auth and Authorization]
+    API --> Service[Business Services]
+    Auth --> DB[(PostgreSQL)]
+    Service --> DB
+    Service --> Notify[Notification Service]
+    Notify --> DB
+    Notify -. live event after commit .-> PubSub[Redis Pub/Sub]
+    PubSub --> WS[WebSocket Connection Managers]
+    WS --> Client
+    Client -. reconnect and recover missed items .-> API
 ```
 
-Typical request flow:
+This diagram shows the **target architecture**, not a claim that every component already exists. PostgreSQL is the durable source of truth. Redis Pub/Sub is for live fan-out, not historical delivery.
 
-1. A router receives and validates the HTTP request.
-2. Dependencies provide the database session and, where required, the authenticated user.
-3. A service performs the business operation.
-4. SQLAlchemy reads or updates the database.
-5. A schema shapes the response.
+## ✅ Current codebase baseline
 
-Keep HTTP concerns in routers, business rules in services, database mapping in models, and request/response validation in schemas.
+Features visible in the current repository include:
 
-## API endpoints
+- User registration with request schemas and password hashing.
+- Login using the project's OAuth2 form flow and JWT-based authentication.
+- A reusable authenticated-user dependency.
+- Separate `User`, `Role`, and `UserRole` database design.
+- User profile and user-management routes.
+- SQLAlchemy database session setup and Alembic migration configuration.
+- FastAPI-generated interactive API documentation.
 
-The following routes are registered in the current application. Use the interactive API docs to confirm required fields and response details.
+These observations do **not** prove that every authorization edge case or security property is correct. Verify behavior with tests before relying on it.
 
-| Method | Path | Purpose | Access shown in code |
-|---|---|---|---|
-| POST | `/health` | Basic health response | No authentication dependency shown |
-| POST | `/user/` | Register a user | Public registration route |
-| POST | `/user/login` | Log in and obtain authentication response/token | Public login route |
-| GET | `/user/authme` | Get the current user's profile | Authenticated |
-| GET | `/user/alluser` | List users | Admin dependency |
-| GET | `/user/{user_id}` | Retrieve a user | User/admin dependency |
-| PUT | `/user/{user_id}` | Update a user | User/admin dependency |
-| DELETE | `/user/{user_id}` | Delete a user | User/admin dependency |
+### API routes currently documented in the application
 
-The precise authorization rules, ownership checks, error responses, and status-code behavior should be verified with automated tests. In particular, role checks and the admin override are an active area of review; do not assume every permission edge case is already correct.
+| Method | Route | Purpose |
+|---|---|---|
+| `POST` | `/health` | Basic health response |
+| `POST` | `/user/` | Register |
+| `POST` | `/user/login` | Log in |
+| `GET` | `/user/authme` | Current user's profile |
+| `GET` | `/user/alluser` | User listing; intended for admins |
+| `GET` | `/user/{user_id}` | Retrieve a user subject to access rules |
+| `PUT` | `/user/{user_id}` | Update a user subject to access rules |
+| `DELETE` | `/user/{user_id}` | Delete a user subject to access rules |
 
-## Run locally
+Check generated API docs for exact schemas. Authorization behavior must be verified through tests, especially admin overrides, ownership, and protected fields.
 
-### Prerequisites
+## 🚀 Get started locally
 
-- Python version compatible with the dependencies in `backend/requirements.txt`
-- A running PostgreSQL instance and a database for this project
+### Requirements
+- A supported Python version
+- PostgreSQL
 - Git
 
 ### 1. Clone the repository
@@ -115,12 +109,11 @@ git clone https://github.com/mtundudev/Real-time-user-management.git
 cd Real-time-user-management
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
-Run these commands in a terminal from the repository root.
+Run from the repository root.
 
-**Windows PowerShell:**
-
+**Windows PowerShell**
 ```powershell
 cd backend
 py -m venv .venv
@@ -129,8 +122,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-**Linux / macOS / WSL Ubuntu:**
-
+**Linux / macOS / WSL Ubuntu**
 ```bash
 cd backend
 python3 -m venv .venv
@@ -139,9 +131,9 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 3. Configure environment variables
+### 3. Configure the environment
 
-Create a local file named `backend/.env`. Use `.env.example` as a reference, but verify every required setting against `backend/app/core/config.py`. The current settings class requires:
+Create `backend/.env` using `.env.example` and verify variable names against `backend/app/core/config.py`. Example local values:
 
 ```dotenv
 APP_NAME=Real-Time User Management
@@ -153,115 +145,101 @@ SECRET_KEY=replace_with_a_long_random_secret
 ADMIN_PASSWORD=replace_with_a_strong_local_admin_password
 ```
 
-Replace the database username, password, database name, and secret values with your own local values. The connection URL must match your PostgreSQL setup. Do not commit `.env`, real credentials, or production secrets.
+Use your own credentials and a long random secret. Never commit `.env`, tokens, or production secrets.
 
-### 4. Apply database migrations
+### 4. Apply migrations and start the API
 
-From the `backend/` directory with the virtual environment activated:
+From `backend/`, with the virtual environment active and PostgreSQL running:
 
 ```bash
 alembic upgrade head
-```
-
-If this fails, check that PostgreSQL is running, the database exists, and `DATABASE_URL` is correct. Review the migration history before creating or applying new migrations.
-
-### 5. Start the development server
-
-From `backend/`:
-
-```bash
 uvicorn app.main:app --reload
 ```
 
-Then open:
+- **Swagger UI:** http://127.0.0.1:8000/docs
+- **ReDoc:** http://127.0.0.1:8000/redoc
 
-- API docs: http://127.0.0.1:8000/docs
-- Alternative docs: http://127.0.0.1:8000/redoc
+Login currently follows `OAuth2PasswordRequestForm` conventions (usually `username` and `password` form fields), not necessarily a JSON body.
 
-Use the docs to try the routes. Login uses form fields expected by `OAuth2PasswordRequestForm` (typically `username` and `password`), not a JSON login body.
+> If setup fails, inspect configuration, database availability, migration history, and role seeding. Do not assume README instructions can compensate for broken application configuration.
 
-> **Setup note:** The repository's environment example and database/role initialization flow may need maintenance as development continues. If setup fails, compare the current configuration, migration chain, and role-seeding code rather than assuming the README alone can resolve an application issue.
+## 🗺️ Stage-by-stage engineering roadmap
 
-## Configuration and security
+The order matters. Each issue should deliver a complete feature or a substantial, independently reviewable engineering outcome.
 
-- Keep secrets in local environment variables or a secrets manager; never commit real secrets.
-- Use a unique, high-entropy `SECRET_KEY` outside local development.
-- Use HTTPS in deployed environments.
-- Validate authentication and authorization separately: a valid JWT does not automatically grant access to every resource.
-- Return **401 Unauthorized** for missing/invalid authentication and **403 Forbidden** when an authenticated user lacks permission, where appropriate.
-- Check object ownership and prevent users from modifying or deleting another user's data unless explicitly authorized.
-- Keep password hashes out of API responses and logs.
-- Add rate limiting and appropriate login abuse protection before public deployment.
-- Treat account approval/status checks and token expiry/revocation as explicit security requirements.
-- Do not expose internal exception details or secrets in error responses.
+### Stage 1 — Secure and verify the existing API
 
-This repository is a learning project and should not be considered production-ready without a security review, automated tests, operational configuration, and deployment hardening.
+1. [#5 — Fix and verify role-based authorization](https://github.com/mtundudev/Real-time-user-management/issues/5) — role checks, admin override, and ownership.
+2. [#11 — Automated API tests](https://github.com/mtundudev/Real-time-user-management/issues/11) — isolated test database, fixtures, negative and permission tests.
+3. [#15 — CI quality gates](https://github.com/mtundudev/Real-time-user-management/issues/15) — run tests and quality checks automatically.
+4. [#16 — Paginated and filterable user listing](https://github.com/mtundudev/Real-time-user-management/issues/16) — bounded queries and stable ordering.
 
-## Learning roadmap
+### Stage 2 — Complete notification feature
 
-These are recommended milestones, not claims that the features already exist.
+5. [#12 — Persistent Notification API](https://github.com/mtundev/Real-time-user-management/issues/12) — persistence, pagination, read state, and ownership.
+6. [#13 — Authenticated WebSocket delivery](https://github.com/mtundev/Real-time-user-management/issues/13) — authenticated connections, multi-connection handling, cleanup.
+7. [#17 — Redis Pub/Sub across workers](https://github.com/mtundev/Real-time-user-management/issues/17) — live cross-instance fan-out while PostgreSQL remains durable.
 
-### 1. Stabilize the current API
+### Stage 3 — Security and repeatable infrastructure
 
-- Correct and test role authorization, including the admin override.
-- Define ownership rules for get/update/delete operations.
-- Standardize error responses and HTTP status codes.
-- Add automated tests for registration, login, permissions, validation, and database behavior.
+8. [#18 — Rate limiting](https://github.com/mtundev/Real-time-user-management/issues/18) — protect login and registration.
+9. [#19 — Docker Compose development environment](https://github.com/mtundev/Real-time-user-management/issues/19) — reproducible local services and health checks.
+10. [#20 — Structured logging and operational health checks](https://github.com/mtundev/Real-time-user-management/issues/20) — request IDs, safe logs, liveness/readiness.
 
-### 2. Build persistent notifications
+### Stage 4 — Release readiness
 
-Before sending notifications over a socket, define a notification model and lifecycle:
+11. [#21 — Production deployment and release checklist](https://github.com/mtundev/Real-time-user-management/issues/21) — secrets, HTTPS, migrations, backups, smoke tests, recovery.
 
-- Store notification records in PostgreSQL so notifications survive disconnects and server restarts.
-- Track recipient, type, payload, creation time, read status, and read time where appropriate.
-- Add endpoints to list notifications, mark one as read, and paginate results.
-- Keep notification creation in a service so HTTP actions and future background jobs can reuse it.
+### Future extensions
 
-### 3. Add authenticated WebSockets
+After these stages, evaluate additional features based on learning value and actual requirements:
 
-Learn the WebSocket lifecycle and implement it incrementally:
+- Refresh-token rotation and revocation/logout.
+- Email verification and password-reset workflows.
+- Background jobs for email delivery and retryable work.
+- Redis caching only for measured hot paths, with explicit invalidation.
+- Audit events for sensitive administrative actions.
+- API versioning and consistent error envelopes.
+- Metrics, tracing, performance/load testing.
+- Object storage if file uploads become a real requirement.
 
-- Authenticate the connection before accepting it; do not trust a client-supplied `user_id` as proof of identity.
-- Map each authenticated user to one or more active connections (multiple tabs/devices are normal).
-- Handle disconnects and cleanup safely.
-- Define a small, documented message format and handle invalid messages.
-- Add heartbeat/timeout behavior and connection limits where appropriate.
-- Decide how reconnecting clients discover notifications missed while offline; the database should remain the durable source of truth.
+These are candidates, not promises. Create issues only when the scope, prerequisites, acceptance criteria, and learning outcome are clear.
 
-### 4. Add Redis for multi-worker delivery
+## 🔐 Security expectations
 
-Redis should solve a concrete coordination problem, not replace PostgreSQL by default:
+- Never store or return plaintext passwords.
+- Never log passwords, bearer tokens, or secrets.
+- Validate authentication **and** authorization on the server.
+- Prevent users from modifying protected fields or resources they do not own.
+- Use HTTPS and managed secrets in deployed environments.
+- Keep account status, token expiry/revocation, and abuse controls explicit.
+- Treat Redis Pub/Sub as ephemeral; recover missed notifications from PostgreSQL after reconnecting.
+- Do not call this production-ready until tests, security review, and deployment controls are verified.
 
-- Use **Redis Pub/Sub** to fan out live notification events between application workers/instances when each worker owns its own WebSocket connections.
-- Understand that Pub/Sub is ephemeral: disconnected subscribers can miss messages. Persist notifications in PostgreSQL and let clients fetch missed items after reconnecting.
-- If durable queueing, retries, acknowledgements, or replay are required, evaluate Redis Streams or a dedicated message broker rather than assuming Pub/Sub provides those guarantees.
-- Define behavior for Redis outages and avoid making successful notification persistence depend on a live socket delivery.
-- Add integration tests for multiple workers/instances before claiming distributed delivery works.
+## 🤝 Contribution workflow
 
-### 5. Professional backend engineering
+1. Read the issue and its dependencies.
+2. Create a focused branch from `dev` (for example, `feat/notification-api`).
+3. Implement one coherent feature in reviewable commits.
+4. Add tests and update docs.
+5. Run checks locally and report actual results.
+6. Open a pull request targeting `dev`, link the issue, and explain design choices and trade-offs.
+7. Close the issue only when acceptance criteria are satisfied and work is reviewed.
 
-- Pytest and async/API testing; isolated test database and fixtures.
-- CI workflow for linting, tests, and migration checks.
-- Structured logging, request IDs, and health/readiness checks.
-- Pagination, filtering, and consistent API response/error conventions.
-- Database constraints, transaction boundaries, and migration review.
-- Docker Compose for repeatable local PostgreSQL/Redis environments when those services are actually introduced.
-- OpenAPI documentation and a Bruno/Postman collection for repeatable manual API checks.
-- Deployment configuration, HTTPS, secret management, backups, and observability.
+**Issue rule:** one issue represents one complete feature or substantial engineering deliverable. Models, schemas, routers, and database changes belong inside that feature issue unless they form a genuinely separate deliverable.
 
-## Contributing
+## 📚 Who is this for?
 
-Contributions are welcome. Please:
+Developers who know basic Python and want practical backend-engineering experience through implementation, testing, debugging, code review, and operational thinking.
 
-1. Check existing issues and pull requests before starting work.
-2. For a significant change, discuss the scope in an issue first.
-3. Create a focused branch from `dev`; avoid unrelated changes in one PR.
-4. Add or update tests and documentation for behavior you change.
-5. Run relevant checks locally and describe their results honestly in the PR.
-6. Open a pull request targeting `dev`, explaining the motivation, implementation, test evidence, and any trade-offs.
+The goal is not to add every technology. The goal is to understand **why it is needed, which trade-offs it introduces, how to test it, and how to operate it safely**.
 
-Do not mark a planned feature as complete until the implementation and relevant tests are present.
+---
 
-## License
+<div align="center">
 
-See [LICENSE](LICENSE).
+**Build deliberately. Test continuously. Learn the engineering behind the endpoint.**
+
+<sub>Maintained as a learning project by <a href="https://github.com/mtundudev">mtundudev</a>.</sub>
+
+</div>
