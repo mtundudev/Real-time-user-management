@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.services.user import UserServices
 from app.models.user import User
-from typing import List
+from typing import Literal
 from app.core.security import get_current_user,required_role
 
 admin_required=required_role(["admin","super_admin"])
@@ -24,7 +24,7 @@ def my_profile(db:Session=Depends(get_db),current_user:User=Depends(get_current_
 
 
 @router.get("/alluser",response_model=UserPagination)
-def user_list(search:str|None=None,order:str="desc",page:int=Query(1,ge=1),limit:int=Query(10,ge=10,le=100),db:Session=Depends(get_db),current_user:User=Depends(admin_required)):
+def user_list(search:str|None=None,order:Literal["desc","asc"]="desc",page:int=Query(1,ge=1),limit:int=Query(10,ge=10,le=100),db:Session=Depends(get_db),current_user:User=Depends(admin_required)):
     return UserServices.all_user(db,page,limit,search,order)
 
 @router.get("/{user_id}",response_model=UserResponse)
