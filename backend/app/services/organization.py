@@ -112,7 +112,7 @@ class OrganizationService:
     #    }
 
     @staticmethod
-    def archieve_org(db:Session,org_id,current_user:User):
+    def archive_org(db:Session,org_id,current_user:User):
         org=db.query(Organization).filter(Organization.id==org_id).first()
         if not org:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"organization with id of {org_id} not found")
