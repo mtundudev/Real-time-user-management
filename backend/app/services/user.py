@@ -48,8 +48,11 @@ class UserServices:
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
-        
-        if current_user.role !="admin" and user.id != current_user.id:
+        role=db.query(Role).filter(Role.name=="admin").first()
+        is_admin=db.query(
+            Role).join(UserRole,UserRole.role_id==Role.id).filter(UserRole.user_id==current_user.id,Role.name=="admin").first()
+            
+        if not is_admin and user.id != current_user.id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")
         return user    
 
@@ -59,7 +62,11 @@ class UserServices:
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
-        if current_user.role !="admin" and user.id != current_user.id:
+        role=db.query(Role).filter(Role.name=="admin").first()
+        is_admin=db.query(
+            Role).join(UserRole,UserRole.role_id==Role.id).filter(UserRole.user_id==current_user.id,Role.name=="admin").first()
+            
+        if not is_admin and user.id != current_user.id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")        
         user.full_name=data.full_name
         user.email=data.email
@@ -69,16 +76,24 @@ class UserServices:
         return user    
 
     @staticmethod
-    def delete_user(db:Session,user_id,current_user:User):
+    def delete_user(db:Session,user_id,current_user:User):                
         user=db.query(User).filter(User.id==user_id).first()
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,detail=f"user with id of {user_id} not found")
-        if current_user.role !="admin" and user.id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")        
+        is_admin=db.query(
+            Role).join(UserRole,UserRole.role_id==Role.id).filter(
+                UserRole.user_id==current_user.id,Role.name.in_(["admin","super_admin"])).first()
+    
+        if is_admin and user.id == current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="admin cannot be deleted") 
+                
+        if not is_admin and user.id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail="access denied")         
+       
         db.delete(user)
         db.commit()
 
         return {
-            "message":f"user with is of {user_id} deleted successfuly"
+            "message":f"user with id of {user_id} deleted successfuly"
         }   

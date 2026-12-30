@@ -8,7 +8,9 @@ from fastapi import HTTPException,status
 
 roles=[
     {"name":"user"},
-    {"name":"admin"} 
+    {"name":"member"},
+    {"name":"admin"},
+    {"name":"super_admin"}
 ]
 
 def seed_role(db:Session):
@@ -23,19 +25,17 @@ def seed_role(db:Session):
         db.add(role)
     db.commit()  
 
-    return {
-        "message":"roles seeded successuly"
-    }  
+    print("roles seeded successfuly")  
 
 
 def seed_admin(db:Session):
-    admin_exist=db.query(User).filter(User.email=="admin@gmail.com").first()
-    role=db.query(Role).filter(Role.name=="admin").first()
+    admin_exist=db.query(User).filter(User.email=="superadmin@gmail.com").first()
     if admin_exist:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="admin already seeded")
+        return
+    role=db.query(Role).filter(Role.name=="super_admin").first()
     user=User(
         full_name="system admin",
-        email="admin@gmail.com",
+        email="superadmin@gmail.com",
         hashed_password=Hashing.hash_password(settings.ADMIN_PASSWORD),
         is_approved=True,
         is_verified=True,
@@ -52,6 +52,4 @@ def seed_admin(db:Session):
     db.commit()
     db.refresh(user)
 
-    return {
-        "message":"admin seeded successfuly"
-    }
+    print("admin seeeded successfuly")
