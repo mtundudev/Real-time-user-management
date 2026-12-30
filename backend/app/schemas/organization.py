@@ -1,16 +1,18 @@
-from pydantic import BaseModel
+from pydantic import BaseModel,Field,ConfigDict
 from typing import Optional
 from datetime import datetime
-from typing import List,Literal
+from typing import List
 
 
 class CreateOrganization(BaseModel):
-    name:str
-    description:Optional[str]=None
+    model_config=ConfigDict(str_strip_whitespace=True)
+    name:str=Field(...,min_length=3,max_length=1000)
+    description:Optional[str]=Field(None,max_length=5000)
     
 class UpdateOrganization(BaseModel):
-    name:Optional[str]=None
-    description:Optional[str]=None
+    model_config=ConfigDict(str_strip_whitespace=True)
+    name:Optional[str]=Field(None,min_length=3,max_length=100)
+    description:Optional[str]=Field(None,max_length=5000)
 
 class ResponseOrganization(BaseModel):
     id:int
@@ -26,6 +28,7 @@ class ResponseOrganization(BaseModel):
 class OrgPagination(BaseModel):
     page:int
     limit:int
+    total:int
     total_page:int
     has_next:bool
     has_previous:bool

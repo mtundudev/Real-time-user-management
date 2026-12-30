@@ -37,7 +37,7 @@ def single_org(org_id:int,db:Session=Depends(get_db),current_user:User=Depends(u
 
 
 @router.patch("/{org_id}/archive",response_model=ResponseOrganization)
-def archieve_org(
+def archive_org(
     org_id:int,db:Session=Depends(get_db),
     current_user:User=Depends(user_required)):
     return OrganizationService.archive_org(db,org_id,current_user)
