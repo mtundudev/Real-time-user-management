@@ -5,6 +5,8 @@ from app.models.user import User
 from app.core.security import Hashing
 from app.models.role import Role
 from app.models.roleuser import UserRole
+from sqlalchemy import or_,desc,asc
+import math
 class UserServices:
     @staticmethod
     def user_register(data:UserCreate,db:Session):
@@ -34,8 +36,35 @@ class UserServices:
 
 
     @staticmethod
-    def all_user(db:Session):
-        return db.query(User).all()    
+    def all_user(db:Session,page:int,limit:int,search:str|None,order:str):
+        user=db.query(User)
+        if search:
+            term=f"%{search}%"
+            user=user.filter(
+                or_(User.full_name.ilike(term),User.email.ilike(term))
+                )
+        if order:
+            if order=="desc":
+                user=user.order_by(User.id.desc())
+            else:
+                user=user.order_by(User.id.asc())
+        else:
+            user=user.order_by(User.created_at)
+
+        total=user.count()
+        total_page= math.ceil(total/limit)
+        offset=(page-1)*limit
+        user=user.offset(offset).limit(limit).all()
+
+        return {
+            "total_user":total,
+            "total_page":total_page,
+            "has_next":page<total_page,
+            "has_previous":page>1,
+            "user":user
+        }           
+       
+
 
 
     @staticmethod

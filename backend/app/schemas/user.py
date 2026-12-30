@@ -1,5 +1,5 @@
 from pydantic import BaseModel,EmailStr
-from typing import Optional
+from typing import Optional,List
 from datetime import datetime
 
 class UserCreate(BaseModel):
@@ -20,4 +20,11 @@ class UserResponse(BaseModel):
     is_approved:bool
     created_at:datetime
     updated_at:datetime   
+
+class UserPagination(BaseModel):
+    total_user:int
+    total_page:int
+    has_next:bool
+    has_previous:bool
+    user:List[UserResponse]    
         
