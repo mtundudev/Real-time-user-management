@@ -1,10 +1,10 @@
-<!-- Decorative animated header; key project information is also available as normal text below. -->
+<!-- TeamHub product landing page. Keep implemented features separate from planned capabilities. -->
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=26&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=780&lines=Real-Time+User+Management+API;Learn+Backend+Engineering+by+Building;FastAPI+%7C+PostgreSQL+%7C+WebSockets+%7C+Redis" alt="Animated title: Real-Time User Management API" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=30&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=760&lines=TeamHub;Bring+your+team+together;One+place+for+members%2C+roles+and+updates" alt="TeamHub — Bring your team together" />
 
-<p><strong>A stage-by-stage backend engineering learning project.</strong><br/>
-Build a secure API first, then grow it into a tested, observable, real-time service.</p>
+<p><strong>A team and organization management platform.</strong><br/>
+Manage people, access, invitations, and team communication from one place.</p>
 
 <p>
 <a href="https://github.com/mtundudev/Real-time-user-management/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/mtundudev/Real-time-user-management?style=for-the-badge&logo=github&color=38bdf8"></a>
@@ -17,85 +17,120 @@ Build a secure API first, then grow it into a tested, observable, real-time serv
 
 ---
 
-## ✨ What is this project?
+## What is TeamHub?
 
-**Real-Time User Management** is a learning project for developers who want to understand how professional backend systems are built—not just how to make an endpoint return JSON.
+**TeamHub is being built to help small organizations manage their members and coordinate team communication without spreading the work across spreadsheets, chat messages, and disconnected tools.**
 
-The roadmap progresses from a secure user API to automated testing, continuous integration, persistent notifications, authenticated WebSockets, Redis-based cross-worker delivery, containerized development, observability, and release readiness.
+The initial audience we want to validate is student clubs, associations, and small teams. The first release should solve a narrow, practical problem well: a team administrator needs a reliable place to manage membership and access, while each member needs a clear view of their own account and team updates.
 
-> **Status honesty:** The current codebase includes the initial user-management API and database setup. Automated coverage, distributed WebSocket delivery, Redis integration, and production operations are roadmap milestones unless their implementation and tests have been verified. A technology appearing in the roadmap does not mean it is already implemented.
+This is a product direction and a hypothesis to validate with real users—not a claim that customers or every planned feature already exist.
 
-## 🧭 Learning principles
+## The problem we want to solve
 
-- **Feature-first issues:** each issue represents a complete, meaningful feature or substantial engineering deliverable—not a standalone model or database table.
-- **Progressive complexity:** complete and test one stage before adding the next.
-- **Learn the why:** issues include scope, learning steps, acceptance criteria, tests, and Git workflow.
-- **Production-minded design:** security, migrations, observability, failure handling, and maintainability matter alongside functionality.
-- **Evidence over claims:** mark a milestone complete only after acceptance criteria and tests have been verified.
+Small teams often have to answer basic but important questions using scattered tools:
 
-## 🧰 Technology map
+- Who is an active member of this organization?
+- Who is allowed to invite members or manage team information?
+- How can a new member join without an administrator manually coordinating every step?
+- Where can members find important announcements and notifications later?
+- How do we prevent one organization's private information from being visible to another?
 
-| Area | Technology / approach |
-|---|---|
-| HTTP API | Python, FastAPI, Pydantic |
-| Persistence | PostgreSQL, SQLAlchemy |
-| Schema changes | Alembic migrations |
-| Authentication | Password hashing, JWT, dependency-based access control |
-| Automated quality | Pytest, linting/formatting, GitHub Actions (roadmap) |
-| Real-time transport | Authenticated WebSockets (roadmap) |
-| Cross-worker events | Redis Pub/Sub (roadmap; PostgreSQL remains durable storage) |
-| Local infrastructure | Docker Compose (roadmap) |
-| API exploration | OpenAPI docs at `/docs`; Bruno/Postman collection as project evolves |
+TeamHub aims to bring these workflows into one dependable service, with clear access rules and a history of important activity.
 
-## 🏗️ Architecture direction
+## Product principles
+
+- **Useful before impressive:** solve a real workflow before adding infrastructure for its own sake.
+- **Secure by default:** authentication identifies a user; authorization determines what they can do and which organization's data they can access.
+- **Organization boundaries matter:** a role in one organization must not automatically grant privileges in another.
+- **Reliable records:** important membership and notification data belongs in persistent storage; real-time delivery is an additional convenience.
+- **Honest status:** planned features are not advertised as implemented.
+- **Validate with users:** interview a small number of target teams and test the workflow before expanding the product.
+
+## Current implementation
+
+The repository currently provides the **initial user-management backend foundation**:
+
+- User registration and password hashing.
+- Login and JWT-based authentication.
+- A reusable dependency for the authenticated user.
+- User, Role, and UserRole persistence.
+- User profile and user-management endpoints.
+- SQLAlchemy database sessions and Alembic migration setup.
+- FastAPI-generated API documentation.
+
+This foundation is not yet the complete TeamHub product. Organization workspaces, organization-scoped memberships, invitations, announcements, persistent notifications, and real-time delivery must be designed and implemented before they can be claimed as product capabilities.
+
+The current active engineering task is [#23 — Fix role-based authorization and secure user-management access](https://github.com/mtundudev/Real-time-user-management/issues/23). It addresses authorization consistency and privileged bootstrap behavior before the product grows.
+
+## Product roadmap
+
+The roadmap describes the intended sequence. Only the currently active issue is ready for implementation; future work will be defined after the current feature is reviewed and merged.
+
+### 1. Make the foundation safe
+- Make role assignment and authorization consistent.
+- Remove unsafe public access to privileged bootstrap operations.
+- Add focused automated tests for allowed and denied actions.
+- Verify ownership checks, protected fields, and admin permissions.
+
+### 2. Build the first useful TeamHub workflow
+- Organizations/workspaces with a clear owner.
+- Organization membership and organization-scoped roles.
+- Member directory with status and role.
+- Invitations and an explicit join/accept flow.
+- Safe organization-level access boundaries.
+
+### 3. Help teams communicate
+- Announcements or team updates.
+- Persistent notifications with read/unread state.
+- A member's ability to retrieve notifications missed while offline.
+- Authenticated WebSocket delivery for live updates when the underlying workflow is reliable.
+
+### 4. Prepare for real use
+- Automated regression tests and continuous integration.
+- Pagination and filtering for growing member lists.
+- Abuse protection, safe logging, health/readiness checks, and deployment controls.
+- Redis only if multiple application workers need cross-instance live event delivery. PostgreSQL remains the durable source of truth.
+
+These stages are intentionally not all open issues. We will create the next feature issue only after the current feature has been implemented, reviewed, tested, and merged.
+
+## Architecture direction
+
+The current backend uses FastAPI, SQLAlchemy, PostgreSQL, and Alembic. The target product will need an organization-aware domain model.
 
 ```mermaid
 flowchart TD
-    Client[HTTP Client] --> API[FastAPI Routers]
-    API --> Auth[Auth and Authorization]
-    API --> Service[Business Services]
-    Auth --> DB[(PostgreSQL)]
-    Service --> DB
-    Service --> Notify[Notification Service]
-    Notify --> DB
-    Notify -. live event after commit .-> PubSub[Redis Pub/Sub]
-    PubSub --> WS[WebSocket Connection Managers]
-    WS --> Client
-    Client -. reconnect and recover missed items .-> API
+    Member[Member / Team Admin] --> API[FastAPI API]
+    API --> Auth[Authentication]
+    API --> Policy[Authorization + Organization Scope]
+    Policy --> Services[Application Services]
+    Services --> DB[(PostgreSQL)]
+    Services --> Notification[Notification Service]
+    Notification --> DB
+    Notification -. optional live event .-> Broker[Redis Pub/Sub]
+    Broker --> WS[Authenticated WebSocket Connections]
+    WS --> Member
 ```
 
-This diagram shows the **target architecture**, not a claim that every component already exists. PostgreSQL is the durable source of truth. Redis Pub/Sub is for live fan-out, not historical delivery.
+This is the **target direction**, not a diagram of fully implemented components. PostgreSQL stores durable records. WebSockets provide live delivery; Redis Pub/Sub may distribute live events across multiple workers, but it is not a replacement for durable notification storage.
 
-## ✅ Current codebase baseline
+Before implementing organization membership, we will review the existing global role model. Organization-specific roles must be associated with a user's membership in that organization, rather than accidentally treating one global role assignment as permission inside every workspace.
 
-Features visible in the current repository include:
+## Technology
 
-- User registration with request schemas and password hashing.
-- Login using the project's OAuth2 form flow and JWT-based authentication.
-- A reusable authenticated-user dependency.
-- Separate `User`, `Role`, and `UserRole` database design.
-- User profile and user-management routes.
-- SQLAlchemy database session setup and Alembic migration configuration.
-- FastAPI-generated interactive API documentation.
+| Concern | Current / planned approach |
+|---|---|
+| HTTP API | Python, FastAPI, Pydantic |
+| Persistence | PostgreSQL, SQLAlchemy |
+| Database migrations | Alembic |
+| Authentication | Password hashing and JWT |
+| Authorization | FastAPI dependencies and explicit ownership/organization checks |
+| Automated testing | Pytest and FastAPI test client — being introduced through implementation |
+| API documentation | OpenAPI, Swagger UI, ReDoc |
+| Real-time delivery | Authenticated WebSockets — planned |
+| Multi-worker live events | Redis Pub/Sub — planned only if needed |
+| Local infrastructure and CI | To be introduced when the project reaches those milestones |
 
-These observations do **not** prove that every authorization edge case or security property is correct. Verify behavior with tests before relying on it.
-
-### API routes currently documented in the application
-
-| Method | Route | Purpose |
-|---|---|---|
-| `POST` | `/health` | Basic health response |
-| `POST` | `/user/` | Register |
-| `POST` | `/user/login` | Log in |
-| `GET` | `/user/authme` | Current user's profile |
-| `GET` | `/user/alluser` | User listing; intended for admins |
-| `GET` | `/user/{user_id}` | Retrieve a user subject to access rules |
-| `PUT` | `/user/{user_id}` | Update a user subject to access rules |
-| `DELETE` | `/user/{user_id}` | Delete a user subject to access rules |
-
-Check generated API docs for exact schemas. Authorization behavior must be verified through tests, especially admin overrides, ownership, and protected fields.
-
-## 🚀 Get started locally
+## Run locally
 
 ### Requirements
 - A supported Python version
@@ -106,16 +141,13 @@ Check generated API docs for exact schemas. Authorization behavior must be verif
 
 ```bash
 git clone https://github.com/mtundudev/Real-time-user-management.git
-cd Real-time-user-management
+cd Real-time-user-management/backend
 ```
 
-### 2. Create a virtual environment
-
-Run from the repository root.
+### 2. Create and activate a virtual environment
 
 **Windows PowerShell**
 ```powershell
-cd backend
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -124,122 +156,64 @@ pip install -r requirements.txt
 
 **Linux / macOS / WSL Ubuntu**
 ```bash
-cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 3. Configure the environment
+### 3. Configure environment variables
 
-Create `backend/.env` using `.env.example` and verify variable names against `backend/app/core/config.py`. Example local values:
-
-```dotenv
-APP_NAME=Real-Time User Management
-APP_DESCRIPTION=User management API with authentication and roles
-DATABASE_URL=postgresql+psycopg2://DB_USER:DB_PASSWORD@localhost:5432/real_time_db
-ALGORITHM=HS256
-EXPIRE_ACCESS_TOKEN=10
-SECRET_KEY=replace_with_a_long_random_secret
-ADMIN_PASSWORD=replace_with_a_strong_local_admin_password
-```
-
-Use your own credentials and a long random secret. Never commit `.env`, tokens, or production secrets.
+Create a local `.env` file in `backend/` using `.env.example` as a template. Set a real local PostgreSQL URL and generate your own secret and admin password. Do not commit `.env` or production credentials.
 
 ### 4. Apply migrations and start the API
 
-From `backend/`, with the virtual environment active and PostgreSQL running:
+From `backend/`, with PostgreSQL running and the virtual environment active:
 
 ```bash
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-- **Swagger UI:** http://127.0.0.1:8000/docs
-- **ReDoc:** http://127.0.0.1:8000/redoc
+- Swagger UI: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
 
-Login currently follows `OAuth2PasswordRequestForm` conventions (usually `username` and `password` form fields), not necessarily a JSON body.
+Login currently follows FastAPI's `OAuth2PasswordRequestForm` conventions (typically `username` and `password` form fields). Consult the generated API schema for exact request and response formats.
 
-> If setup fails, inspect configuration, database availability, migration history, and role seeding. Do not assume README instructions can compensate for broken application configuration.
-
-## 🗺️ Stage-by-stage engineering roadmap
-
-The order matters. Each issue should deliver a complete feature or a substantial, independently reviewable engineering outcome.
-
-### Stage 1 — Secure and verify the existing API
-
-1. [#5 — Fix and verify role-based authorization](https://github.com/mtundudev/Real-time-user-management/issues/5) — role checks, admin override, and ownership.
-2. [#11 — Automated API tests](https://github.com/mtundudev/Real-time-user-management/issues/11) — isolated test database, fixtures, negative and permission tests.
-3. [#15 — CI quality gates](https://github.com/mtundudev/Real-time-user-management/issues/15) — run tests and quality checks automatically.
-4. [#16 — Paginated and filterable user listing](https://github.com/mtundudev/Real-time-user-management/issues/16) — bounded queries and stable ordering.
-
-### Stage 2 — Complete notification feature
-
-5. [#12 — Persistent Notification API](https://github.com/mtundudev/Real-time-user-management/issues/12) — persistence, pagination, read state, and ownership.
-6. [#13 — Authenticated WebSocket delivery](https://github.com/mtundudev/Real-time-user-management/issues/13) — authenticated connections, multi-connection handling, cleanup.
-7. [#17 — Redis Pub/Sub across workers](https://github.com/mtundudev/Real-time-user-management/issues/17) — live cross-instance fan-out while PostgreSQL remains durable.
-
-### Stage 3 — Security and repeatable infrastructure
-
-8. [#18 — Rate limiting](https://github.com/mtundudev/Real-time-user-management/issues/18) — protect login and registration.
-9. [#19 — Docker Compose development environment](https://github.com/mtundudev/Real-time-user-management/issues/19) — reproducible local services and health checks.
-10. [#20 — Structured logging and operational health checks](https://github.com/mtundudev/Real-time-user-management/issues/20) — request IDs, safe logs, liveness/readiness.
-
-### Stage 4 — Release readiness
-
-11. [#21 — Production deployment and release checklist](https://github.com/mtundudev/Real-time-user-management/issues/21) — secrets, HTTPS, migrations, backups, smoke tests, recovery.
-
-### Future extensions
-
-After these stages, evaluate additional features based on learning value and actual requirements:
-
-- Refresh-token rotation and revocation/logout.
-- Email verification and password-reset workflows.
-- Background jobs for email delivery and retryable work.
-- Redis caching only for measured hot paths, with explicit invalidation.
-- Audit events for sensitive administrative actions.
-- API versioning and consistent error envelopes.
-- Metrics, tracing, performance/load testing.
-- Object storage if file uploads become a real requirement.
-
-These are candidates, not promises. Create issues only when the scope, prerequisites, acceptance criteria, and learning outcome are clear.
-
-## 🔐 Security expectations
+## Security expectations
 
 - Never store or return plaintext passwords.
-- Never log passwords, bearer tokens, or secrets.
-- Validate authentication **and** authorization on the server.
-- Prevent users from modifying protected fields or resources they do not own.
+- Never log passwords, JWTs, or secrets.
+- Enforce authorization on the server, not only in the UI.
+- Prevent users from changing protected fields or accessing another organization's data.
+- Treat platform-level administration separately from organization-level roles.
 - Use HTTPS and managed secrets in deployed environments.
-- Keep account status, token expiry/revocation, and abuse controls explicit.
-- Treat Redis Pub/Sub as ephemeral; recover missed notifications from PostgreSQL after reconnecting.
-- Do not call this production-ready until tests, security review, and deployment controls are verified.
+- Do not claim production readiness until security behavior, tests, and operational controls have been verified.
 
-## 🤝 Contribution workflow
+## How we build TeamHub
 
-1. Read the issue and its dependencies.
-2. Create a focused branch from `dev` (for example, `feat/notification-api`).
-3. Implement one coherent feature in reviewable commits.
-4. Add tests and update docs.
-5. Run checks locally and report actual results.
-6. Open a pull request targeting `dev`, link the issue, and explain design choices and trade-offs.
-7. Close the issue only when acceptance criteria are satisfied and work is reviewed.
+This project is developed one complete feature at a time:
 
-**Issue rule:** one issue represents one complete feature or substantial engineering deliverable. Models, schemas, routers, and database changes belong inside that feature issue unless they form a genuinely separate deliverable.
+1. Understand the user problem and the acceptance criteria.
+2. Create a focused branch from `dev`.
+3. Implement one coherent feature, learning unfamiliar concepts as they become necessary.
+4. Add tests for the behavior and important failure cases.
+5. Open a pull request targeting `dev` and explain design decisions.
+6. Review the implementation, address feedback, and verify the checks.
+7. Merge only when the feature meets its acceptance criteria; then choose the next feature.
 
-## 📚 Who is this for?
+The goal is a usable product and real engineering skill—not a checklist of technologies.
 
-Developers who know basic Python and want practical backend-engineering experience through implementation, testing, debugging, code review, and operational thinking.
+## Product validation
 
-The goal is not to add every technology. The goal is to understand **why it is needed, which trade-offs it introduces, how to test it, and how to operate it safely**.
+Before expanding the MVP, we plan to speak with a few student clubs, associations, or small teams and ask how they currently manage members, invitations, roles, and announcements. We should validate the workflow and willingness to adopt it before investing in optional infrastructure or monetization.
 
 ---
 
 <div align="center">
 
-**Build deliberately. Test continuously. Learn the engineering behind the endpoint.**
+**TeamHub — Bring your team together.**
 
-<sub>Maintained as a learning project by <a href="https://github.com/mtundudev">mtundudev</a>.</sub>
+<sub>Built by <a href="https://github.com/mtundudev">mtundudev</a>, with a focus on practical product development and sound backend engineering.</sub>
 
 </div>
